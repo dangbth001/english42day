@@ -10,23 +10,23 @@ const IC = {
   mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
 };
-// Bạn đồng hành: mèo Anh lông ngắn. Nét mặt: vui, reo, động viên
+// Bạn đồng hành: mèo mướp đội mũ flat cap kiểu Anh. Nét mặt: vui, reo, động viên
 function cat(m = 'vui') {
-  const F = '#8797ad', D = '#6f8098', K = '#2b3442';
-  const eye = m === 'reo' ? `<path d="M56 104q12-15 24 0M120 104q12-15 24 0" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`
-    : [68, 132].map(x => `<ellipse cx="${x}" cy="101" rx="15" ry="16" fill="#ffc833"/><ellipse cx="${x}" cy="102" rx="8.5" ry="12" fill="${K}"/><circle cx="${x + 4}" cy="96" r="3.6" fill="#fff"/>`).join('');
-  const mouth = m === 'dongvien' ? `<path d="M86 133q7 7 14 0q7 7 14 0" stroke="${K}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
-    : `<path d="M87 134q13 5 26 0q-1 19-13 19t-13-19z" fill="#5b2b3a"/><path d="M92 146q8-6 16 0q-3 7-8 7t-8-7z" fill="#ff9aa8"/><path d="M82 131q9 8 18 0q9 8 18 0" stroke="${K}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const brow = m === 'dongvien' ? `<path d="M56 78l20-6M144 78l-20-6" stroke="${D}" stroke-width="5" stroke-linecap="round"/>` : '';
-  const paw = m === 'reo' ? `<path d="M56 208Q26 192 20 164M144 208q30-16 36-44" stroke="${F}" stroke-width="23" stroke-linecap="round"/><circle cx="19" cy="161" r="13" fill="#fff"/><circle cx="181" cy="161" r="13" fill="#fff"/>` : `<path d="M142 224q42 2 40-34q-1-16-14-20" stroke="${D}" stroke-width="16" stroke-linecap="round"/>`;
-  return `<svg class="pet" viewBox="0 0 200 230" fill="none" aria-hidden="true">${paw}<path d="M46 230q-4-68 54-68t54 68z" fill="${F}"/><path d="M74 230q0-46 26-46t26 46z" fill="#eef2f7"/>
-  <path d="M30 92Q24 40 34 20q4-6 11-1q22 14 38 34zM170 92q6-52-4-72q-4-6-11-1q-22 14-38 34z" fill="${F}" stroke="${F}" stroke-width="5" stroke-linejoin="round"/><path d="M41 70Q37 44 43 33q14 9 25 23zM159 70q4-26-2-37q-14 9-25 23z" fill="#ffc4c9"/>
-  <ellipse cx="100" cy="106" rx="78" ry="62" fill="${F}"/><path d="M100 46v20M82 49l4 16M118 49l-4 16" stroke="${D}" stroke-width="7" stroke-linecap="round"/>
-  <ellipse cx="86" cy="134" rx="20" ry="16" fill="#eef2f7"/><ellipse cx="114" cy="134" rx="20" ry="16" fill="#eef2f7"/><ellipse cx="100" cy="146" rx="18" ry="13" fill="#eef2f7"/>
-  ${brow}${eye}<circle cx="43" cy="127" r="9" fill="#ffb3bb" opacity=".8"/><circle cx="157" cy="127" r="9" fill="#ffb3bb" opacity=".8"/>
-  <path d="M34 112L8 106M34 121L7 124M166 112l26-6M166 121l27 3" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M91 119q9-4 18 0q-2 9-9 11q-7-2-9-11z" fill="#ff8c9b"/>${mouth}
-  <path d="M58 166q42 20 84 0l3 15q-45 20-90 0z" fill="#0f7fd6"/><circle cx="100" cy="190" r="10" fill="#ffc833"/><path d="M100 190v6" stroke="#9a6a00" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const F = '#a9825a', D = '#5e432c', K = '#241c18', L = '#f1e4d0', N = '#2a69ab';
+  const eye = m === 'reo' ? `<path d="M54 110q13-13 26 0M120 110q13-13 26 0" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`
+    : [67, 133].map(x => `<path d="M${x - 15} 104q15-9 30 0q-2 14-15 14t-15-14z" fill="#d8e36a"/><ellipse cx="${x}" cy="109" rx="6" ry="8.5" fill="${K}"/><circle cx="${x + 2.5}" cy="105.500" r="2.200" fill="#fff"/><path d="M${x - 17} 104q17-10 34 0" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`).join('');
+  const brow = m === 'dongvien' ? 'M50 92l28-5M150 92l-28-5' : m === 'reo' ? 'M50 90q14-9 28-3M150 90q-14-9-28-3' : 'M50 88l29 5M121 90q14-9 29-5';
+  const mouth = m === 'reo' ? `<path d="M80 143q20 6 40 0q-2 21-20 21t-20-21z" fill="#4a2020"/><path d="M83 144q17 5 34 0l-1 6q-16 4-32 0z" fill="#fff"/>`
+    : m === 'dongvien' ? `<path d="M84 149q16 6 32 0" stroke="${K}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M100 141v5q-10 7-18 2M100 146q14 9 26-5" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const arm = m === 'reo' ? `<path d="M36 222Q12 200 16 170M164 222q24-22 20-52" stroke="${N}" stroke-width="28" stroke-linecap="round"/><rect x="0" y="142" width="32" height="30" rx="13" fill="${F}"/><rect x="168" y="142" width="32" height="30" rx="13" fill="${F}"/><path d="M11 143v9M21 143v9M179 143v9M189 143v9" stroke="${D}" stroke-width="3.500" stroke-linecap="round"/>` : '';
+  return `<svg class="pet" viewBox="0 0 200 230" fill="none" aria-hidden="true">${arm}<path d="M12 230q0-48 46-56h84q46 8 46 56z" fill="${N}"/><path d="M70 168h60l-30 46z" fill="${L}"/><path d="M62 168l38 50l-20 12l-32-54zM138 168l-38 50l20 12l32-54z" fill="#4a8ccc"/>
+  <path d="M28 88L25 34q0-9 8-6l42 25zM172 88l3-54q0-9-8-6l-42 25z" fill="${F}" stroke="${F}" stroke-width="4" stroke-linejoin="round"/><path d="M37 72l-2-29l24 15zM163 72l2-29l-24 15z" fill="${D}"/>
+  <path d="M26 92q2-36 74-36t74 36v34q0 24-22 38q-22 13-52 13t-52-13q-22-14-22-38z" fill="${F}"/>
+  <path d="M31 116l18 5M31 133l18 1M39 149l15-3M169 116l-18 5M169 133l-18 1M161 149l-15-3" stroke="${D}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M100 116q16 0 24 14q14 6 12 20q-4 18-36 18t-36-18q-2-14 12-20q8-14 24-14z" fill="${L}"/>
+  <path d="${brow}" stroke="${K}" stroke-width="8.500" stroke-linecap="round"/>${eye}
+  <path d="M88 126q12-4 24 0q-1 10-12 15q-11-5-12-15z" fill="#7d4034"/>${mouth}<path d="M66 138L10 128M66 146L12 148M134 138l56-10M134 146l54 2" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/><circle cx="76" cy="141" r="2" fill="${D}"/><circle cx="124" cy="137" r="2" fill="${D}"/>
+  <path d="M34 78Q32 30 92 24q62-4 74 50q-66-17-132 4z" fill="#46566a"/><path d="M96 24q-20 18-24 45M108 24q18 16 22 43" stroke="#37455a" stroke-width="4"/><path d="M30 82q66-27 140-6q7 3 2 10q-70-13-138 4q-8 0-4-8z" fill="#2c3848"/><circle cx="100" cy="24" r="5" fill="#2c3848"/></svg>`;
 }
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8c0 2 1 3 2 4c2-3 3-6 3-10z" fill="#ff9d1c"/><path d="M12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe08a"/></svg>';
 // Âm mà bộ chấm nghe được -> ký hiệu để hiển thị
