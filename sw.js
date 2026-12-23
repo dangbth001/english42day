@@ -1,5 +1,5 @@
 // Vỏ app: ưu tiên mạng, mất mạng thì dùng bản đã lưu. Giọng đọc và bộ máy chấm: lưu một lần.
-const C = 'app-1', SHELL = ['./', 'index.html', 'app.js', 'score.js', 'worker.js', 'data.js', 'manifest.webmanifest', 'icon.png',
+const C = 'app-2', SHELL = ['./', 'index.html', 'app.js', 'score.js', 'worker.js', 'data.js', 'manifest.webmanifest', 'icon.png', 'font/latin.woff2', 'font/latin-ext.woff2', 'font/vietnamese.woff2',
   'vendor/ort.wasm.min.mjs', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm'];
 addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys()
@@ -8,7 +8,7 @@ addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/model/')) return;
   const save = async r => { if (r.ok) (await caches.open(C)).put(e.request, r.clone()); return r; };
-  const fixed = /\/(a|vendor)\//.test(u.pathname);
+  const fixed = /\/(a|vendor|font)\//.test(u.pathname);
   e.respondWith((async () => {
     const hit = await caches.match(e.request);
     if (fixed && hit) return hit;
