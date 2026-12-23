@@ -10,19 +10,23 @@ const IC = {
   mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
 };
-// Bạn đồng hành: chú corgi. Nét mặt: vui, reo, động viên
-function dog(m = 'vui') {
-  const eye = m === 'reo' ? '<path d="M70 98q9-12 18 0M112 98q9-12 18 0" fill="none" stroke="#3a2a20" stroke-width="6" stroke-linecap="round"/>'
-    : '<circle cx="79" cy="96" r="8" fill="#3a2a20"/><circle cx="121" cy="96" r="8" fill="#3a2a20"/><circle cx="82" cy="93" r="2.6" fill="#fff"/><circle cx="124" cy="93" r="2.6" fill="#fff"/>';
-  const mouth = m === 'dongvien' ? '<path d="M88 134q12 9 24 0" fill="none" stroke="#3a2a20" stroke-width="5" stroke-linecap="round"/>'
-    : '<path d="M82 129q18 6 36 0q-2 24-18 24t-18-24z" fill="#5b2b2b"/><path d="M90 144q10-8 20 0q-3 9-10 9t-10-9z" fill="#ff9aa8"/>';
-  const brow = m === 'dongvien' ? '<path d="M68 82l16-5M132 82l-16-5" stroke="#b86a1c" stroke-width="5" stroke-linecap="round"/>' : '';
-  const paw = m === 'reo' ? '<path d="M50 206Q22 190 18 160" stroke="#f2a03d" stroke-width="22" stroke-linecap="round"/><path d="M150 206q28-16 32-46" stroke="#f2a03d" stroke-width="22" stroke-linecap="round"/><circle cx="18" cy="158" r="12" fill="#fff"/><circle cx="182" cy="158" r="12" fill="#fff"/>' : '';
-  return `<svg class="dog" viewBox="0 0 200 230" fill="none" aria-hidden="true">${paw}<path d="M48 230q-4-66 52-66t52 66z" fill="#f2a03d"/><path d="M72 230q0-50 28-50t28 50z" fill="#fff"/>
-  <path d="M38 78Q22 26 34 12q26 6 48 38zM162 78q16-52 4-66q-26 6-48 38z" fill="#f2a03d"/><path d="M46 62Q36 34 42 25q16 6 28 26zM154 62q10-28 4-37q-16 6-28 26z" fill="#ffc9bd"/>
-  <path d="M100 38c44 0 68 28 68 66c0 36-30 60-68 60s-68-24-68-60c0-38 24-66 68-66z" fill="#f2a03d"/><path d="M100 40c9 0 11 34 17 52c5 14 37 14 37 36c0 24-26 36-54 36s-54-12-54-36c0-22 32-22 37-36c6-18 8-52 17-52z" fill="#fff"/>
-  ${brow}${eye}<circle cx="58" cy="122" r="9" fill="#ffc9bd"/><circle cx="142" cy="122" r="9" fill="#ffc9bd"/><path d="M89 112q11-6 22 0q-1 12-11 13q-10-1-11-13z" fill="#3a2a20"/>${mouth}
-  <path d="M60 166q40 20 80 0l3 15q-43 20-86 0z" fill="#0f7fd6"/><circle cx="100" cy="189" r="9" fill="#ffc833"/></svg>`;
+// Bạn đồng hành: mèo Anh lông ngắn. Nét mặt: vui, reo, động viên
+function cat(m = 'vui') {
+  const F = '#8797ad', D = '#6f8098', K = '#2b3442';
+  const eye = m === 'reo' ? `<path d="M56 104q12-15 24 0M120 104q12-15 24 0" stroke="${K}" stroke-width="6" stroke-linecap="round"/>`
+    : [68, 132].map(x => `<ellipse cx="${x}" cy="101" rx="15" ry="16" fill="#ffc833"/><ellipse cx="${x}" cy="102" rx="8.5" ry="12" fill="${K}"/><circle cx="${x + 4}" cy="96" r="3.6" fill="#fff"/>`).join('');
+  const mouth = m === 'dongvien' ? `<path d="M86 133q7 7 14 0q7 7 14 0" stroke="${K}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `<path d="M87 134q13 5 26 0q-1 19-13 19t-13-19z" fill="#5b2b3a"/><path d="M92 146q8-6 16 0q-3 7-8 7t-8-7z" fill="#ff9aa8"/><path d="M82 131q9 8 18 0q9 8 18 0" stroke="${K}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const brow = m === 'dongvien' ? `<path d="M56 78l20-6M144 78l-20-6" stroke="${D}" stroke-width="5" stroke-linecap="round"/>` : '';
+  const paw = m === 'reo' ? `<path d="M56 208Q26 192 20 164M144 208q30-16 36-44" stroke="${F}" stroke-width="23" stroke-linecap="round"/><circle cx="19" cy="161" r="13" fill="#fff"/><circle cx="181" cy="161" r="13" fill="#fff"/>` : `<path d="M142 224q42 2 40-34q-1-16-14-20" stroke="${D}" stroke-width="16" stroke-linecap="round"/>`;
+  return `<svg class="pet" viewBox="0 0 200 230" fill="none" aria-hidden="true">${paw}<path d="M46 230q-4-68 54-68t54 68z" fill="${F}"/><path d="M74 230q0-46 26-46t26 46z" fill="#eef2f7"/>
+  <path d="M30 92Q24 40 34 20q4-6 11-1q22 14 38 34zM170 92q6-52-4-72q-4-6-11-1q-22 14-38 34z" fill="${F}" stroke="${F}" stroke-width="5" stroke-linejoin="round"/><path d="M41 70Q37 44 43 33q14 9 25 23zM159 70q4-26-2-37q-14 9-25 23z" fill="#ffc4c9"/>
+  <ellipse cx="100" cy="106" rx="78" ry="62" fill="${F}"/><path d="M100 46v20M82 49l4 16M118 49l-4 16" stroke="${D}" stroke-width="7" stroke-linecap="round"/>
+  <ellipse cx="86" cy="134" rx="20" ry="16" fill="#eef2f7"/><ellipse cx="114" cy="134" rx="20" ry="16" fill="#eef2f7"/><ellipse cx="100" cy="146" rx="18" ry="13" fill="#eef2f7"/>
+  ${brow}${eye}<circle cx="43" cy="127" r="9" fill="#ffb3bb" opacity=".8"/><circle cx="157" cy="127" r="9" fill="#ffb3bb" opacity=".8"/>
+  <path d="M34 112L8 106M34 121L7 124M166 112l26-6M166 121l27 3" stroke="${D}" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M91 119q9-4 18 0q-2 9-9 11q-7-2-9-11z" fill="#ff8c9b"/>${mouth}
+  <path d="M58 166q42 20 84 0l3 15q-45 20-90 0z" fill="#0f7fd6"/><circle cx="100" cy="190" r="10" fill="#ffc833"/><path d="M100 190v6" stroke="#9a6a00" stroke-width="3" stroke-linecap="round"/></svg>`;
 }
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8c0 2 1 3 2 4c2-3 3-6 3-10z" fill="#ff9d1c"/><path d="M12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe08a"/></svg>';
 // Âm mà bộ chấm nghe được -> ký hiệu để hiển thị
@@ -169,7 +173,7 @@ function today() {
   const week = Array.from({ length: 7 }, (_, i) => Object.values(st.done).includes(plus(i - 6)));
   app.innerHTML = `<header><div class="stat">${FLAME}<span>${sk ? `${sk} ngày liên tiếp` : 'Chuỗi ngày học'}</span><div class="week" role="img" aria-label="Bảy ngày gần đây: học ${week.filter(Boolean).length} ngày">${week.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div></div>
     <p>${n < 0 ? 'Bạn đã học hết các bài hiện có' : finished ? 'Xong bài hôm nay. Bài tiếp theo' : `Bài ${n + 1}`}</p><h1>${esc(d ? d.t : 'Ôn lại cho nhớ lâu')}</h1>
-    <div class="hero">${dog(finished ? 'reo' : 'vui')}<div class="bub">${d ? `<p>Âm hôm nay: <b lang="en">${d.snd}</b></p><p>${esc(d.tip)}</p>` : '<p>Giỏi lắm! Mỗi ngày ôn vài câu nhé.</p>'}</div></div></header>
+    <div class="hero">${cat(finished ? 'reo' : 'vui')}<div class="bub">${d ? `<p>Âm hôm nay: <b lang="en">${d.snd}</b></p><p>${esc(d.tip)}</p>` : '<p>Giỏi lắm! Mỗi ngày ôn vài câu nhé.</p>'}</div></div></header>
     <p class="msg" id="judge"></p>
     ${d ? `<button class="go ${finished ? 'alt' : ''}" data-go="${n}">${finished ? 'Học tiếp bài sau' : 'Bắt đầu nói'}</button>` : ''}
     ${rv ? `<button class="go ${d && !finished ? 'alt' : ''}" data-review>Ôn ${Math.min(rv, 10)} câu đến hạn</button>` : ''}
@@ -211,7 +215,7 @@ function step(r, mine) {
   <div class="mid"><p class="kind">${s.recall ? `${s.tag ? s.tag + ': n' : 'N'}ói bằng tiếng Anh, không nhìn` : x.kind}</p>
   ${x.word && !s.recall ? `<div><p class="en" lang="en">${esc(x.word.en)}</p><p class="vi">/${x.word.w.map(w => esc(w[1])).join(' ')}/ ${esc(x.word.vi)}</p></div>` : ''}
   ${x.chunk && !s.recall ? `<div><p class="en" lang="en">${esc(x.chunk.p)}</p><p class="vi">${esc(x.chunk.vi)}</p></div>` : ''}
-  <div class="say">${dog(r?.n >= 80 ? 'reo' : r ? 'dongvien' : 'vui')}<div class="bub ${x.word && !s.recall ? 'ex' : ''}">${hide ? `<p class="en">${esc(x.vi)}</p>` : `<p class="en" lang="en">${words(x, r)}</p><p class="vi">${esc(x.vi)}</p>`}</div></div>
+  <div class="say">${cat(r?.n >= 80 ? 'reo' : r ? 'dongvien' : 'vui')}<div class="bub ${x.word && !s.recall ? 'ex' : ''}">${hide ? `<p class="en">${esc(x.vi)}</p>` : `<p class="en" lang="en">${words(x, r)}</p><p class="vi">${esc(x.vi)}</p>`}</div></div>
   ${r?.n != null ? `<div class="fb ${cls(r.n)}"><div class="res"><b class="num ${cls(r.n)}">${r.n}</b><p>${r.n >= 80 ? 'Tuyệt vời! Nghe rất rõ.' : r.n >= 55 ? 'Khá tốt! Sửa vài âm là chuẩn.' : 'Cố lên! Nghe mẫu chậm rồi thử lại nhé.'}</p></div>${fx.length ? `<ul class="fix">${fx.map(f => `<li><b lang="en">${esc(f.w.replace(/[^\w'’-]/g, ''))}</b>: âm <b>${show(f.p)}</b> ${f.said ? `nghe giống <b>${SAID[f.said]}</b>` : 'bị thiếu'}. ${TIP[f.p] || ''}</li>`).join('')}</ul>` : ''}</div>` : ''}
   <div class="listen">${hide ? '<button data-peek>Xem câu mẫu</button>' : `${x.word && !s.recall ? `<button data-play="${x.word.id}">Nghe từ</button>` : ''}<button data-play="${x.id}">Nghe mẫu</button><button data-slow="${x.id}">Nghe chậm</button>`}${mine ? '<button data-mine>Nghe lại mình</button>' : ''}</div></div>
   <div class="act"><span></span><button class="rec" data-rec aria-label="Ghi âm">${IC.mic}</button><button class="next" data-next>${mine ? 'Tiếp' : 'Bỏ qua'}</button></div>
@@ -257,7 +261,7 @@ function finish() {
   if (run.act) { st.act[run.act] = dayKey(); save(); }
   const v = run.sum.filter(x => x != null), avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null, ok = v.length > 0, full = v.length >= 5;
   if (run.day != null && full && !(run.day in st.done)) { st.done[run.day] = dayKey(); save(); }
-  app.innerHTML = `<div class="card"><div class="mid end">${dog(ok ? 'reo' : 'dongvien')}<p class="kind">${ok ? 'Xong rồi' : 'Chưa có câu nào được chấm'}</p><h1 style="font-size:30px">${ok ? `Bạn vừa nói ${v.length} câu tiếng Anh thành tiếng.` : 'Lần tới nói thử vài câu nhé.'}</h1>${ok ? `<div class="res"><b class="num ${cls(avg)}">${avg}</b><p>Điểm trung bình${run.day != null && !(run.day in st.done) ? '. Nói ít nhất 5 câu để tính là xong bài.' : ''}</p></div>` : ''}</div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`;
+  app.innerHTML = `<div class="card"><div class="mid end">${cat(ok ? 'reo' : 'dongvien')}<p class="kind">${ok ? 'Xong rồi' : 'Chưa có câu nào được chấm'}</p><h1 style="font-size:30px">${ok ? `Bạn vừa nói ${v.length} câu tiếng Anh thành tiếng.` : 'Lần tới nói thử vài câu nhé.'}</h1>${ok ? `<div class="res"><b class="num ${cls(avg)}">${avg}</b><p>Điểm trung bình${run.day != null && !(run.day in st.done) ? '. Nói ít nhất 5 câu để tính là xong bài.' : ''}</p></div>` : ''}</div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`;
 }
 
 /* ---- Hội thoại, cụm từ, nói đuổi ---- */
@@ -300,13 +304,13 @@ function roleStep(res) {
 function roleEnd() {
   const v = scr.sc.filter(x => x != null), n = v.length ? Math.round(v.reduce((a, b) => a + b) / v.length) : null;
   mark('talk' + scr.d);
-  app.innerHTML = `<div class="card"><div class="mid end">${dog('reo')}<h1>Bạn vừa nói chuyện trọn một đoạn hội thoại!</h1>${n != null ? `<div class="res"><b class="num ${cls(n)}">${n}</b><p>Điểm trung bình</p></div>` : ''}</div><button class="go alt" style="width:100%;margin:0 0 14px" data-do="swap">Đổi vai nói lại</button><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`;
+  app.innerHTML = `<div class="card"><div class="mid end">${cat('reo')}<h1>Bạn vừa nói chuyện trọn một đoạn hội thoại!</h1>${n != null ? `<div class="res"><b class="num ${cls(n)}">${n}</b><p>Điểm trung bình</p></div>` : ''}</div><button class="go alt" style="width:100%;margin:0 0 14px" data-do="swap">Đổi vai nói lại</button><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`;
 }
 
 function shadow(d) { open({ k: 'shadow', d, i: 0, rate: .85, live: false }); shadowView(); }
 function shadowView(phase = 'Bấm nút để bắt đầu. Nên đeo tai nghe.') {
   const s = scr, L = DAYS[s.d].talk.lines, x = L[s.i];
-  app.innerHTML = `<div class="card">${top(s.i / L.length)}<div class="mid"><p class="kind" id="phase" role="status">${phase}</p><div class="say">${dog()}<div class="bub"><p class="en" lang="en">${words(x)}</p><p class="vi">${esc(x.vi)}</p></div></div>
+  app.innerHTML = `<div class="card">${top(s.i / L.length)}<div class="mid"><p class="kind" id="phase" role="status">${phase}</p><div class="say">${cat()}<div class="bub"><p class="en" lang="en">${words(x)}</p><p class="vi">${esc(x.vi)}</p></div></div>
     <div class="listen">${[.7, .85, 1].map(v => `<button data-do="shRate:${v}" aria-pressed="${v === s.rate}">${{ .7: 'Chậm', .85: 'Vừa', 1: 'Tự nhiên' }[v]}</button>`).join('')}</div></div>
     <div class="act"><button class="next" style="text-align:left" data-do="shGo:-1">${s.i ? 'Câu trước' : ''}</button><button class="rec" data-do="shToggle" aria-label="${s.live ? 'Tạm dừng' : 'Bắt đầu'}">${s.live ? IC.pause : IC.play}</button><button class="next" data-do="shGo:1">Câu sau</button></div>
     <p class="hint" id="hint">Mỗi câu nghe một lần, rồi nói cùng lúc hai lần</p></div>`;
@@ -323,7 +327,7 @@ async function shadowRun() {
     s.i++;
   }
   if (scr !== s) return;
-  if (s.i >= L.length) { mark('shadow' + s.d); app.innerHTML = `<div class="card"><div class="mid end">${dog('reo')}<h1>Xong! Miệng bạn đã quen nhịp hơn rồi.</h1></div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`; }
+  if (s.i >= L.length) { mark('shadow' + s.d); app.innerHTML = `<div class="card"><div class="mid end">${cat('reo')}<h1>Xong! Miệng bạn đã quen nhịp hơn rồi.</h1></div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`; }
 }
 player.addEventListener('timeupdate', () => { // tô từ đang đọc theo tỉ lệ thời gian
   if (scr?.k !== 'shadow' || !player.duration) return;
