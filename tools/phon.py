@@ -47,7 +47,7 @@ def kok(p):
     p=re.sub('[\u0329\u200d\u0361]','',p)
     for a,b in KOK:p=p.replace(a,b)
     return p
-WEAK={'the':['ðə','ðɪ'],'a':['ɐ','ə'],'been':['bˌiːn','biːn'],'be':['biː','bˌiː','bɪ'],'to':['tə','tʊ'],'it':['ɪt'],'have':['hæv','həv'],'not':['nˌɒt'],'an':['ɐn','ən'],'i':['aɪ'],'you':['juː','jʊ'],'was':['wɒz','wˌɒz'],'is':['ɪz'],'that':['ðæt','ðˌæt'],'for':['fɔː','fə'],'my':['maɪ'],'me':['miː','mˌiː'],'of':['ɒv','əv']}
+WEAK={'one':['wˌɒn','wˈɒn','wɒn'],'the':['ðə','ðɪ'],'a':['ɐ','ə'],'been':['bˌiːn','biːn'],'be':['biː','bˌiː','bɪ'],'to':['tə','tʊ'],'it':['ɪt'],'have':['hæv','həv'],'not':['nˌɒt'],'an':['ɐn','ən'],'i':['aɪ'],'you':['juː','jʊ'],'was':['wɒz','wˌɒz'],'is':['ɪz'],'that':['ðæt','ðˌæt'],'for':['fɔː','fə'],'my':['maɪ'],'me':['miː','mˌiː'],'of':['ɒv','əv']}
 def words(ph,text):
     t=re.sub(r'[^\w\sˈˌː\u0329]','',ph).split()
     w=[x for x in text.replace('—',' ').split() if re.search(r'\w',x)]
