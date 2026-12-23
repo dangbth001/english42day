@@ -6,7 +6,7 @@ try:
   # clip played into the fake microphone: first sentence, silence after
   subprocess.run('ffmpeg -v error -y -i /home/user/english42day/a/0l0.mp3 -af "adelay=700,apad=pad_dur=4" -ar 48000 -ac 1 /tmp/mic.wav',shell=True,check=True)
   b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/mic.wav'])
-  i=b.new_page(viewport=dict(width=512,height=512));i.goto('file:///tmp/icon.html');i.screenshot(path='/home/user/english42day/icon.png');i.close()
+  i=b.new_page(viewport=dict(width=512,height=512));i.goto('file:///tmp/icon.html');i.screenshot(path='/home/user/english42day/icon-meo.png');i.close()
   c=b.new_context(viewport=dict(width=390,height=844),device_scale_factor=1.5,has_touch=True,is_mobile=True);g=c.new_page()
   g.on('console',lambda m:print('LOG',m.text));g.on('pageerror',lambda e:print('PAGEERR',e))
   g.goto('http://localhost:8123/');g.wait_for_selector('#judge',state='hidden',timeout=60000);g.screenshot(path='/tmp/s1.png');g.screenshot(path='/tmp/full.png',full_page=True)

@@ -189,6 +189,8 @@ function book() {
   app.innerHTML = `<header><h1>Sổ tay</h1><p>${Object.keys(st.items).length} câu và từ bạn đã nói thành tiếng</p></header>
     ${weak.length ? `<h2 class="sec">Âm cần luyện thêm</h2><div class="weak">${weak.map(([p, [ok, all]]) => `<div><b>${show(p)}</b>đúng ${Math.round(ok / all * 100)}%</div>`).join('')}</div>` : ''}
     ${ds.map(([d, i]) => `<h2 class="sec">Bài ${i + 1}: ${esc(d.t)}</h2><ul>${[...d.life, ...d.work].map(x => row({ ...x, sc: sc(x.id) })).join('')}${d.voc.map(v => row({ ...v, sc: sc(v.x.id) })).join('')}</ul><button class="go alt" data-go="${i}">Luyện lại bài này</button>`).join('') || '<p class="note" style="font-size:17px">Học xong bài đầu tiên, các câu và từ của bạn sẽ nằm ở đây.</p>'}
+    <h2 class="sec">Giữ tiến độ</h2><div class="keep"><p>Trước khi xoá hoặc thêm lại app: sao chép mã này, dán vào Ghi chú. Mở app mới, dán mã vào ô dưới rồi khôi phục.</p>
+    <button class="go alt" data-do="copy">Sao chép mã tiến độ</button><textarea id="code" rows="3" aria-label="Mã tiến độ" placeholder="Dán mã tiến độ vào đây" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="go alt" data-do="restore">Khôi phục</button><p class="hint" id="hint" role="status"></p></div>
     <p class="note">Giọng nói của bạn được chấm ngay trên máy và không gửi đi đâu. Điểm chỉ để tham khảo: bộ chấm vẫn có lúc nghe nhầm.<br>Bộ chấm: <a href="https://huggingface.co/GersonHMG/lapwing-small">lapwing-small</a> của GersonHMG (CC BY-NC 4.0). Phông chữ: Nunito (OFL). Giọng đọc: <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> (Apache 2.0).</p>`;
 }
 
@@ -359,7 +361,24 @@ async function readRun(from) {
 }
 const keepView = f => { const y = scrollY; f(); scrollTo(0, y); };
 
+const obj = x => x && typeof x === 'object' && !Array.isArray(x), day = x => /^\d{4}-\d\d-\d\d$/.test(x), num = x => Number.isFinite(x);
+function readCode(t) { // chỉ nhận đúng dạng dữ liệu của app
+  const d = JSON.parse(atob(t.replace(/\s/g, '').replace(/^E42:/, ''))), pick = (o, ok) => Object.fromEntries(Object.entries(obj(o) ? o : {}).filter(([k, v]) => ok(v, k)));
+  if (!obj(d) || !obj(d.done) || !obj(d.items)) throw 0;
+  return { done: pick(d.done, (v, k) => day(v) && DAYS[k]), act: pick(d.act, (v, k) => day(v) && /^[a-z]+\d+$/.test(k)),
+    items: pick(d.items, (v, k) => ALL.has(k) && obj(v) && num(v.best) && num(v.last) && num(v.box) && v.box >= 0 && v.box < GAP.length && day(v.due)),
+    sounds: pick(d.sounds, (v, k) => ALTS[k] && Array.isArray(v) && v.length === 2 && v.every(num)) };
+}
 const DO = {
+  copy: async () => {
+    const t = 'E42:' + btoa(JSON.stringify(st).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')));
+    try { await navigator.clipboard.writeText(t); hint('Đã sao chép. Dán vào Ghi chú để giữ.'); }
+    catch { const c = $('#code'); c.value = t; c.select(); hint('Hãy tự sao chép mã trong ô trên.'); }
+  },
+  restore: () => {
+    try { st = readCode($('#code').value); save(); home(); hint(`Đã khôi phục ${Object.keys(st.done).length} bài.`); }
+    catch { hint('Mã chưa đúng. Sao chép lại toàn bộ mã nhé.'); }
+  },
   talk, shadow, read,
   chunk: d => { const x = DAYS[d].chunks.flatMap(c => c.ex.map(e => ALL.get(e.id))); begin([...x.map(x => ({ x })), ...x.map(x => ({ x, recall: true }))], null); run.act = 'chunk' + d; },
   talkPlay: () => readAll(DAYS[scr.d].talk.lines.map(x => x.id), { at: lit }).then(() => lit(-1)),
