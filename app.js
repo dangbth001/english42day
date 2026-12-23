@@ -10,23 +10,22 @@ const IC = {
   mic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>',
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>'
 };
-// Bạn đồng hành: mèo mướp đội mũ flat cap kiểu Anh. Nét mặt: vui, reo, động viên
+// Bạn đồng hành: mèo cam mập, răng khểnh. Nét mặt: vui, reo, động viên
 function cat(m = 'vui') {
-  const F = '#a9825a', D = '#5e432c', K = '#241c18', L = '#f1e4d0', N = '#2a69ab';
-  const eye = m === 'reo' ? `<path d="M54 110q13-13 26 0M120 110q13-13 26 0" stroke="${K}" stroke-width="7" stroke-linecap="round"/>`
-    : [67, 133].map(x => `<path d="M${x - 15} 104q15-9 30 0q-2 14-15 14t-15-14z" fill="#d8e36a"/><ellipse cx="${x}" cy="109" rx="6" ry="8.5" fill="${K}"/><circle cx="${x + 2.5}" cy="105.500" r="2.200" fill="#fff"/><path d="M${x - 17} 104q17-10 34 0" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`).join('');
-  const brow = m === 'dongvien' ? 'M50 92l28-5M150 92l-28-5' : m === 'reo' ? 'M50 90q14-9 28-3M150 90q-14-9-28-3' : 'M50 88l29 5M121 90q14-9 29-5';
-  const mouth = m === 'reo' ? `<path d="M80 143q20 6 40 0q-2 21-20 21t-20-21z" fill="#4a2020"/><path d="M83 144q17 5 34 0l-1 6q-16 4-32 0z" fill="#fff"/>`
-    : m === 'dongvien' ? `<path d="M84 149q16 6 32 0" stroke="${K}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M100 141v5q-10 7-18 2M100 146q14 9 26-5" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const arm = m === 'reo' ? `<path d="M36 222Q12 200 16 170M164 222q24-22 20-52" stroke="${N}" stroke-width="28" stroke-linecap="round"/><rect x="0" y="142" width="32" height="30" rx="13" fill="${F}"/><rect x="168" y="142" width="32" height="30" rx="13" fill="${F}"/><path d="M11 143v9M21 143v9M179 143v9M189 143v9" stroke="${D}" stroke-width="3.500" stroke-linecap="round"/>` : '';
-  return `<svg class="pet" viewBox="0 0 200 230" fill="none" aria-hidden="true">${arm}<path d="M12 230q0-48 46-56h84q46 8 46 56z" fill="${N}"/><path d="M70 168h60l-30 46z" fill="${L}"/><path d="M62 168l38 50l-20 12l-32-54zM138 168l-38 50l20 12l32-54z" fill="#4a8ccc"/>
-  <path d="M28 88L25 34q0-9 8-6l42 25zM172 88l3-54q0-9-8-6l-42 25z" fill="${F}" stroke="${F}" stroke-width="4" stroke-linejoin="round"/><path d="M37 72l-2-29l24 15zM163 72l2-29l-24 15z" fill="${D}"/>
-  <path d="M26 92q2-36 74-36t74 36v34q0 24-22 38q-22 13-52 13t-52-13q-22-14-22-38z" fill="${F}"/>
-  <path d="M31 116l18 5M31 133l18 1M39 149l15-3M169 116l-18 5M169 133l-18 1M161 149l-15-3" stroke="${D}" stroke-width="7" stroke-linecap="round"/>
-  <path d="M100 116q16 0 24 14q14 6 12 20q-4 18-36 18t-36-18q-2-14 12-20q8-14 24-14z" fill="${L}"/>
-  <path d="${brow}" stroke="${K}" stroke-width="8.500" stroke-linecap="round"/>${eye}
-  <path d="M88 126q12-4 24 0q-1 10-12 15q-11-5-12-15z" fill="#7d4034"/>${mouth}<path d="M66 138L10 128M66 146L12 148M134 138l56-10M134 146l54 2" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/><circle cx="76" cy="141" r="2" fill="${D}"/><circle cx="124" cy="137" r="2" fill="${D}"/>
-  <path d="M34 78Q32 30 92 24q62-4 74 50q-66-17-132 4z" fill="#46566a"/><path d="M96 24q-20 18-24 45M108 24q18 16 22 43" stroke="#37455a" stroke-width="4"/><path d="M30 82q66-27 140-6q7 3 2 10q-70-13-138 4q-8 0-4-8z" fill="#2c3848"/><circle cx="100" cy="24" r="5" fill="#2c3848"/></svg>`;
+  const F = '#f5a142', D = '#d97b1e', L = '#fff3df', K = '#2a2422', S = 'stroke-linecap="round" stroke-linejoin="round"';
+  const eye = m === 'reo' ? `<path d="M48 99q12-14 24 0M128 99q12-14 24 0" stroke="${K}" stroke-width="6" ${S}/>`
+    : [60, 140].map(x => `<ellipse cx="${x}" cy="97" rx="11" ry="13" fill="${K}"/><circle cx="${x + 4}" cy="91" r="4.500" fill="#fff"/><circle cx="${x - 4}" cy="102" r="2" fill="#fff"/>`).join('');
+  const brow = m === 'dongvien' ? `<path d="M46 79l19-6M154 79l-19-6" stroke="${D}" stroke-width="6" ${S}/>` : '';
+  const mouth = m === 'reo' ? '<path d="M84 117h32q0 20-16 20t-16-20z" fill="#7a3030"/><path d="M91 131q9-7 18 0q-3 6-9 6t-9-6z" fill="#f08a80"/><path d="M107 117h8l-4 8z" fill="#fff"/>'
+    : m === 'dongvien' ? `<path d="M89 121q11 6 22 0" stroke="${K}" stroke-width="4.500" ${S}/>`
+    : `<path d="M107 119h9l-4 10z" fill="#fff" stroke="${D}" stroke-width="1.500" ${S}/><path d="M84 116q8 9 16 0q8 9 16 0" stroke="${K}" stroke-width="4.500" ${S}/>`;
+  const paw = m === 'reo' ? `<path d="M54 184Q32 168 25 148M146 184q22-16 29-36" stroke="${F}" stroke-width="22" ${S}/><circle cx="25" cy="146" r="12" fill="${L}"/><circle cx="175" cy="146" r="12" fill="${L}"/>`
+    : `<path d="M82 180v28M118 180v28" stroke="${F}" stroke-width="22" ${S}/><path d="M82 212v1M118 212v1" stroke="${L}" stroke-width="22" ${S}/>`;
+  return `<svg class="pet" viewBox="0 0 200 230" fill="none" aria-hidden="true"><path d="M146 208q42 2 38-30q-3-14-13-10" stroke="${D}" stroke-width="16" ${S}/>
+  <path d="M34 222q-10-84 66-84t66 84q0 6-8 6H42q-8 0-8-6z" fill="${F}"/><ellipse cx="100" cy="188" rx="38" ry="34" fill="${L}"/><ellipse cx="66" cy="217" rx="21" ry="11" fill="${L}"/><ellipse cx="134" cy="217" rx="21" ry="11" fill="${L}"/>${paw}
+  <path d="M26 72Q20 28 32 17q10-3 40 24zM174 72q6-44-6-55q-10-3-40 24z" fill="${F}" stroke="${F}" stroke-width="5" ${S}/><path d="M36 56Q33 36 38 30q8 2 21 15zM164 56q3-20-2-26q-8 2-21 15z" fill="#f7b9a0"/>
+  <ellipse cx="100" cy="90" rx="80" ry="58" fill="${F}"/><path d="M100 37v15M83 39l3 11M117 39l-3 11M28 84l11 3M26 99h12M172 84l-11 3M174 99h-12" stroke="${D}" stroke-width="7" ${S}/>
+  <ellipse cx="100" cy="117" rx="27" ry="${m === 'reo' ? 22 : 18}" fill="${L}"/>${brow}${eye}${mouth}<path d="M93 106q7-3 14 0q-1 7-7 9q-6-2-7-9z" fill="#8a4a3a"/></svg>`;
 }
 const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1c1 5 7 7 7 14a8 8 0 0 1-16 0c0-4 2-6 4-8c0 2 1 3 2 4c2-3 3-6 3-10z" fill="#ff9d1c"/><path d="M12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe08a"/></svg>';
 // Âm mà bộ chấm nghe được -> ký hiệu để hiển thị

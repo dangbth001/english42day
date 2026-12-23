@@ -1,5 +1,5 @@
 // Vỏ app: ưu tiên mạng, mất mạng thì dùng bản đã lưu. Giọng đọc và bộ máy chấm: lưu một lần.
-const C = 'app-5', SHELL = ['./', 'index.html', 'app.js', 'score.js', 'worker.js', 'data.js', 'read.js', 'manifest.webmanifest', 'icon.png', 'font/latin.woff2', 'font/latin-ext.woff2', 'font/vietnamese.woff2',
+const C = 'app-6', SHELL = ['./', 'index.html', 'app.js', 'score.js', 'worker.js', 'data.js', 'read.js', 'manifest.webmanifest', 'icon.png', 'font/latin.woff2', 'font/latin-ext.woff2', 'font/vietnamese.woff2',
   'vendor/ort.wasm.min.mjs', 'vendor/ort-wasm-simd-threaded.mjs', 'vendor/ort-wasm-simd-threaded.wasm'];
 addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys()
