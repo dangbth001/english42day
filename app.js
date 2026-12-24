@@ -42,15 +42,38 @@ const cls = n => (n >= 80 ? 'ok' : n >= 55 ? 'md' : 'bd');
 
 /* ---- Lưu tiến độ trên máy ---- */
 const KEY = 'e42';
-let st = { done: {}, items: {}, sounds: {}, act: {} };
-try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+let st = { done: {}, items: {}, sounds: {}, act: {}, runs: {}, t: 0 }; // runs: chỗ đang học dở, t: lúc lưu
+// Lưu ở hai nơi (localStorage và IndexedDB); khi mở app thì lấy bản mới hơn.
+const idb = new Promise(ok => { try { const q = indexedDB.open(KEY, 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); } catch { ok(null); } });
+const save = () => {
+  st.t = Date.now(); const s = JSON.stringify(st);
+  try { localStorage.setItem(KEY, s); } catch {}
+  idb.then(d => d?.transaction('kv', 'readwrite').objectStore('kv').put(s, 'st')).catch(() => {});
+};
+async function load() {
+  const get = idb.then(d => d && new Promise(ok => { const q = d.transaction('kv').objectStore('kv').get('st'); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); })).catch(() => null);
+  const both = [await Promise.race([get, new Promise(ok => setTimeout(ok, 2000))])];
+  try { both.push(localStorage.getItem(KEY)); } catch {}
+  for (const s of both) try { const d = JSON.parse(s || '{}'); if ((d.t || 0) >= st.t && d.done) st = { ...st, ...d }; } catch {}
+  st.runs = Object.fromEntries(Object.entries(st.runs || {}).filter(([k, v]) => goodRun(k, v)));
+}
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plus = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
 const streak = () => { const set = new Set(Object.values(st.done)); let n = 0; for (let i = set.has(dayKey()) ? 0 : -1; set.has(plus(i)); i--) n++; return n; };
 const next = () => DAYS.findIndex((_, i) => !(i in st.done));
 const say = v => ({ ...v.x, word: v }); // từ mới được luyện trong câu ví dụ
 const ALL = new Map(DAYS.flatMap((d, i) => [...d.life.map(x => ({ ...x, kind: 'Câu đời sống' })), ...d.work.map(x => ({ ...x, kind: 'Câu công sở' })), ...d.voc.map(v => ({ ...say(v), kind: 'Từ mới' })), ...d.chunks.flatMap(c => c.ex.map(x => ({ ...x, chunk: c, kind: 'Cụm từ' }))), ...d.talk.lines.map(x => ({ ...x, kind: 'Hội thoại' }))].map(x => [x.id, { ...x, day: i }])));
+// Chỗ học dở còn dùng được với nội dung hiện tại
+function goodRun(k, v) {
+  const [, f, n] = /^(L|chunk|talk|shadow|read)(\d+)$/.exec(k) || [], pos = m => Number.isInteger(v.i) && v.i >= 0 && v.i <= m, score = x => Array.isArray(x) && x.every(y => y == null || Number.isFinite(y));
+  if (!f || !v || typeof v !== 'object' || !(f === 'read' ? READS : DAYS)[n]) return false;
+  if (f === 'read') return pos(READS[n].s.length - 1);
+  if (f === 'shadow') return pos(DAYS[n].talk.lines.length - 1) && [.7, .85, 1].includes(v.rate);
+  if (f === 'talk') return pos(DAYS[n].talk.lines.length - 1) && [0, 1].includes(v.mine) && score(v.sc);
+  return Array.isArray(v.steps) && pos(v.steps.length) && score(v.sum) && v.steps.every(s => Array.isArray(s) && ALL.has(s[0]) && (s[2] === 0 || s[2] === 'Ôn lại'));
+}
+const keep = (k, v) => { st.runs[k] = v; save(); };
+const drop = k => { delete st.runs[k]; save(); };
 const GAP = [1, 3, 7, 14, 30];
 const due = () => Object.entries(st.items).filter(([id, r]) => r.due <= dayKey() && ALL.has(id)).sort((a, b) => a[1].last - b[1].last).map(([id]) => ALL.get(id));
 
@@ -168,13 +191,13 @@ function home() {
   scrollTo(0, 0);
 }
 function today() {
-  const n = next(), finished = Object.values(st.done).includes(dayKey()), d = DAYS[n], rv = due().length, sk = streak();
+  const left = st.runs['L' + next()], n = next(), finished = Object.values(st.done).includes(dayKey()), d = DAYS[n], rv = due().length, sk = streak();
   const week = Array.from({ length: 7 }, (_, i) => Object.values(st.done).includes(plus(i - 6)));
   app.innerHTML = `<header><div class="stat">${FLAME}<span>${sk ? `${sk} ngày liên tiếp` : 'Chuỗi ngày học'}</span><div class="week" role="img" aria-label="Bảy ngày gần đây: học ${week.filter(Boolean).length} ngày">${week.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div></div>
     <p>${n < 0 ? 'Bạn đã học hết các bài hiện có' : finished ? 'Xong bài hôm nay. Bài tiếp theo' : `Bài ${n + 1}`}</p><h1>${esc(d ? d.t : 'Ôn lại cho nhớ lâu')}</h1>
     <div class="hero">${cat(finished ? 'reo' : 'vui')}<div class="bub">${d ? `<p>Âm hôm nay: <b lang="en">${d.snd}</b></p><p>${esc(d.tip)}</p>` : '<p>Giỏi lắm! Mỗi ngày ôn vài câu nhé.</p>'}</div></div></header>
     <p class="msg" id="judge"></p>
-    ${d ? `<button class="go ${finished ? 'alt' : ''}" data-go="${n}">${finished ? 'Học tiếp bài sau' : 'Bắt đầu nói'}</button>` : ''}
+    ${d ? `<button class="go ${finished && !left ? 'alt' : ''}" data-go="${n}">${left ? `Học tiếp, câu ${Math.min(left.i + 1, left.steps.length)}/${left.steps.length}` : finished ? 'Học tiếp bài sau' : 'Bắt đầu nói'}</button>${left ? `<button class="again" data-do="fresh:${n}">Học lại bài này từ đầu</button>` : ''}` : ''}
     ${rv ? `<button class="go ${d && !finished ? 'alt' : ''}" data-review>Ôn ${Math.min(rv, 10)} câu đến hạn</button>` : ''}
     ${acts(finished ? +Object.keys(st.done).filter(k => st.done[k] === dayKey()).pop() : n < 0 ? DAYS.length - 1 : n)}
     ${d ? `<details><summary>Xem trước câu và từ của bài</summary><ul>${[...d.life, ...d.work, ...d.voc].map(row).join('')}</ul></details>` : ''}
@@ -197,17 +220,25 @@ function book() {
 /* ---- Luyện nói ---- */
 let run = null;
 function start(day) {
+  if (st.runs['L' + day]) return resume('L' + day);
   const d = DAYS[day], f = id => ALL.get(id), ph = [...d.life, ...d.work];
   const old = due().filter(x => x.day !== day).slice(0, 5);
   begin([...old.map(x => ({ x, recall: true, tag: 'Ôn lại' })), ...ph.map(x => ({ x: f(x.id) })), ...d.voc.map(v => ({ x: f(v.x.id) })), ...ph.map(x => ({ x: f(x.id), recall: true }))], day);
 }
-const begin = (steps, day) => { run = { steps, day, i: 0, sum: [] }; step(); };
+const begin = (steps, day, act) => { run = { steps, day, act, key: day != null ? 'L' + day : act, i: 0, sum: [] }; step(); };
+function resume(key) { // học tiếp từ câu chưa nói
+  const v = st.runs[key], day = key[0] === 'L' ? +key.slice(1) : null;
+  run = { key, day, act: day == null ? key : undefined, i: v.i + (v.sum[v.i] != null ? 1 : 0), sum: [...v.sum], steps: v.steps.map(([id, recall, tag]) => ({ x: ALL.get(id), recall: !!recall, tag: tag || undefined })) };
+  step();
+}
+const keepRun = () => run.key && keep(run.key, { i: run.i, sum: run.sum, steps: run.steps.map(s => [s.x.id, s.recall ? 1 : 0, s.tag || 0]) });
 const quit = () => { rec?.stop?.(); rec = null; stopSeq(); run = scr = null; home(); };
 const hint = t => { const h = $('#hint'); if (h) h.textContent = t; };
 const words = (x, r, ipa = true) => x.w.map(([w, p], i) => `<span class="w ${r ? cls(r.words[i].n) : ''}">${esc(w)}${ipa ? `<small>${esc(p)}</small>` : ''}</span>`).join('');
 function step(r, mine) {
   const { steps, i } = run, s = steps[i];
   if (!s) return finish();
+  keepRun();
   const x = s.x, hide = s.recall && !r && !s.peek;
   nav.hidden = true; app.className = 'play';
   clip(x.id); if (x.word) clip(x.word.id); if (steps[i + 1]) clip(steps[i + 1].x.id);
@@ -245,7 +276,7 @@ async function toggleRec() {
   const me = run, s = run.steps[run.i], at = run.i, c = await capture($('[data-rec]'), s.x, () => run === me && me.i === at);
   if (!c) return;
   if (me.mine) URL.revokeObjectURL(me.mine);
-  if (c.g.n != null) { log(s, c.g); me.sum[at] = c.g.n; }
+  if (c.g.n != null) { me.sum[at] = c.g.n; log(s, c.g); }
   step(c.g.words ? c.g : { ...c.g, words: s.x.w.map(() => ({ n: NaN })) }, c.mine);
   if (!c.g.words) app.querySelectorAll('.w').forEach(w => (w.className = 'w'));
 }
@@ -259,6 +290,7 @@ function log(s, g) {
   save();
 }
 function finish() {
+  if (run.key) drop(run.key);
   if (run.act) { st.act[run.act] = dayKey(); save(); }
   const v = run.sum.filter(x => x != null), avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null, ok = v.length > 0, full = v.length >= 5;
   if (run.day != null && full && !(run.day in st.done)) { st.done[run.day] = dayKey(); save(); }
@@ -275,7 +307,7 @@ const TILE = {
   chunk: ['Cụm từ', 'Học cả cụm, nói cho nhanh', '<path d="M3 7h8v10H3zM13 7h8v10h-8z"/>'],
   shadow: ['Nói đuổi', 'Nói cùng lúc với giọng mẫu', '<path d="M3 10h3v4H3zM8 6h3v12H8zM13 3h3v18h-3zM18 8h3v8h-3z"/>']
 };
-const acts = d => `<h2 class="sec">Luyện thêm bài ${d + 1}</h2><div class="tiles">${Object.entries(TILE).map(([k, [t, s, p]]) => `<button data-do="${k}:${d}" class="t-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span><b>${t}</b>${st.act[k + d] ? 'Đã luyện' : s}</span></button>`).join('')}</div>`;
+const acts = d => `<h2 class="sec">Luyện thêm bài ${d + 1}</h2><div class="tiles">${Object.entries(TILE).map(([k, [t, s, p]]) => `<button data-do="${k}:${d}" class="t-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span><b>${t}</b>${st.runs[k + d] ? `Đang học dở, câu ${st.runs[k + d].i + 1}` : st.act[k + d] ? 'Đã luyện' : s}</span></button>`).join('')}</div>`;
 
 function talk(d) { open({ k: 'talk', d, text: false, pick: null }); talkView(); }
 function talkView() {
@@ -286,13 +318,16 @@ function talkView() {
     <div class="listen"><button data-do="talkPlay">Nghe cả đoạn</button><button data-do="talkText">${text ? 'Ẩn chữ' : 'Hiện chữ'}</button></div>
     <h2>${esc(t.q)}</h2><div class="opts">${t.opts.map((o, i) => `<button data-do="talkPick:${i}" class="${pick == null ? '' : i === t.ans ? 'yes' : i === pick ? 'no' : ''}">${esc(o)}</button>`).join('')}</div>
     <p class="hint" id="hint" role="status">${pick == null ? 'Nghe trước, chưa cần nhìn chữ' : pick === t.ans ? 'Đúng rồi!' : 'Chưa đúng, nghe lại thử nhé.'}</p></div>
-    <button class="go" data-do="roleA" style="width:100%;margin:8px 0">Đóng vai người trả lời</button><button class="go alt" data-do="roleB" style="width:100%;margin:8px 0 6px">Đóng vai người mở lời</button></div>`;
+ ${st.runs['talk' + d] ? `<button class="go" data-do="roleOn" style="width:100%;margin:8px 0">Đóng vai tiếp, câu ${st.runs['talk' + d].i + 1}/${t.lines.length}</button>` : ''}
+    <button class="go ${st.runs['talk' + d] ? 'alt' : ''}" data-do="roleA" style="width:100%;margin:8px 0">Đóng vai người trả lời</button><button class="go alt" data-do="roleB" style="width:100%;margin:8px 0 6px">Đóng vai người mở lời</button></div>`;
 }
 const lit = i => app.querySelectorAll('.b').forEach((b, j) => b.classList.toggle('on', j === i));
 async function role(mine) { open({ k: 'role', d: scr.d, mine, i: 0, sc: [], peek: false }); roleStep(); }
+function roleOn() { const { mine, i, sc } = st.runs['talk' + scr.d]; open({ k: 'role', d: scr.d, mine, i: i + (sc[i] != null && i < DAYS[scr.d].talk.lines.length - 1 ? 1 : 0), sc: [...sc], peek: false }); roleStep(); }
 function roleStep(res) {
   const s = scr, L = DAYS[s.d].talk.lines, x = L[s.i], my = x && s.i % 2 === s.mine;
   if (!x) return roleEnd();
+  keep('talk' + s.d, { mine: s.mine, i: s.i, sc: s.sc });
   app.innerHTML = `<div class="card">${top(s.i / L.length)}<div class="flow"><div class="chat">${L.slice(0, s.i + 1).map((y, i) => {
     const m = i % 2 === s.mine, now = i === s.i;
     return `<button class="b ${m ? 'me' : ''}" data-line="${i}">${now && my && !s.peek && !res ? `<span>${esc(y.vi)}</span><small>Bạn nói câu này bằng tiếng Anh</small>` : `<span lang="en">${now && res?.words ? words(y, res, false) : esc(y.en)}</span><small>${esc(y.vi)}</small>`}${s.sc[i] != null ? `<b class="num ${cls(s.sc[i])}">${s.sc[i]}</b>` : ''}</button>`; }).join('')}</div>
@@ -304,11 +339,11 @@ function roleStep(res) {
 }
 function roleEnd() {
   const v = scr.sc.filter(x => x != null), n = v.length ? Math.round(v.reduce((a, b) => a + b) / v.length) : null;
-  mark('talk' + scr.d);
+  drop('talk' + scr.d); mark('talk' + scr.d);
   app.innerHTML = `<div class="card"><div class="mid end">${cat('reo')}<h1>Bạn vừa nói chuyện trọn một đoạn hội thoại!</h1>${n != null ? `<div class="res"><b class="num ${cls(n)}">${n}</b><p>Điểm trung bình</p></div>` : ''}</div><button class="go alt" style="width:100%;margin:0 0 14px" data-do="swap">Đổi vai nói lại</button><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`;
 }
 
-function shadow(d) { open({ k: 'shadow', d, i: 0, rate: .85, live: false }); shadowView(); }
+function shadow(d) { const v = st.runs['shadow' + d]; open({ k: 'shadow', d, i: v?.i || 0, rate: v?.rate || .85, live: false }); v?.i ? shadowView('Bấm nút để nói tiếp từ câu này') : shadowView(); }
 function shadowView(phase = 'Bấm nút để bắt đầu. Nên đeo tai nghe.') {
   const s = scr, L = DAYS[s.d].talk.lines, x = L[s.i];
   app.innerHTML = `<div class="card">${top(s.i / L.length)}<div class="mid"><p class="kind" id="phase" role="status">${phase}</p><div class="say">${cat()}<div class="bub"><p class="en" lang="en">${words(x)}</p><p class="vi">${esc(x.vi)}</p></div></div>
@@ -318,6 +353,7 @@ function shadowView(phase = 'Bấm nút để bắt đầu. Nên đeo tai nghe.'
 }
 async function shadowRun() {
   const s = scr, L = DAYS[s.d].talk.lines; s.live = true;
+  const here = () => keep('shadow' + s.d, { i: s.i, rate: s.rate }); here();
   while (scr === s && s.live && s.i < L.length) {
     for (let k = 0; k < 3; k++) {
       shadowView(k ? `Nói cùng lúc! Lần ${k}` : 'Nghe trước');
@@ -325,10 +361,10 @@ async function shadowRun() {
       await new Promise(f => setTimeout(f, 350));
       if (scr !== s || !s.live) return;
     }
-    s.i++;
+    s.i++; if (s.i < L.length) here();
   }
   if (scr !== s) return;
-  if (s.i >= L.length) { mark('shadow' + s.d); app.innerHTML = `<div class="card"><div class="mid end">${cat('reo')}<h1>Xong! Miệng bạn đã quen nhịp hơn rồi.</h1></div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`; }
+  if (s.i >= L.length) { drop('shadow' + s.d); mark('shadow' + s.d); app.innerHTML = `<div class="card"><div class="mid end">${cat('reo')}<h1>Xong! Miệng bạn đã quen nhịp hơn rồi.</h1></div><button class="go" style="width:100%;margin:0 0 8px" data-quit>Về trang chính</button></div>`; }
 }
 player.addEventListener('timeupdate', () => { // tô từ đang đọc theo tỉ lệ thời gian
   if (scr?.k !== 'shadow' || !player.duration) return;
@@ -339,9 +375,9 @@ player.addEventListener('timeupdate', () => { // tô từ đang đọc theo tỉ
 /* ---- Bài đọc ---- */
 function reads() {
   const by = {}; READS.forEach((x, i) => (by[x.k] ||= []).push([x, i]));
-  app.innerHTML = `<header><h1>Nghe đọc</h1><p>Nghe trước, đọc sau. Chạm một câu để nghe từ câu đó.</p></header>${Object.entries(by).map(([k, v]) => `<h2 class="sec">${esc(k)}</h2><ul>${v.map(([x, i]) => `<li><div><p class="en" lang="en">${esc(x.t)}</p><p class="vi">${st.act['read' + i] ? 'Đã nghe hết. ' : ''}${esc(x.n)}</p></div><button class="pl" data-do="read:${i}" aria-label="Mở ${esc(x.t)}">${IC.play}</button></li>`).join('')}</ul>`).join('')}`;
+  app.innerHTML = `<header><h1>Nghe đọc</h1><p>Nghe trước, đọc sau. Chạm một câu để nghe từ câu đó.</p></header>${Object.entries(by).map(([k, v]) => `<h2 class="sec">${esc(k)}</h2><ul>${v.map(([x, i]) => `<li><div><p class="en" lang="en">${esc(x.t)}</p><p class="vi">${st.runs['read' + i] ? `Đang nghe dở, câu ${st.runs['read' + i].i + 1}/${x.s.length}. ` : st.act['read' + i] ? 'Đã nghe hết. ' : ''}${esc(x.n)}</p></div><button class="pl" data-do="read:${i}" aria-label="Mở ${esc(x.t)}">${IC.play}</button></li>`).join('')}</ul>`).join('')}`;
 }
-function read(i) { open({ k: 'read', n: i, i: 0, rate: 1, vi: false, hide: false, live: false, picks: {} }); readView(); READS[i].s.slice(0, 3).forEach(x => clip(x.id)); }
+function read(i) { open({ k: 'read', n: i, i: st.runs['read' + i]?.i || 0, rate: 1, vi: false, hide: false, live: false, picks: {} }); readView(); READS[i].s.slice(scr.i, scr.i + 3).forEach(x => clip(x.id)); }
 function readView() {
   const s = scr, x = READS[s.n];
   app.innerHTML = `<div class="card">${top(0)}<div class="flow"><p class="kind">${esc(x.k)}</p><h1 lang="en">${esc(x.t)}</h1><p class="vi">${esc(x.n)}</p>
@@ -355,9 +391,9 @@ function readView() {
 const rdLit = () => app.querySelectorAll('.text p').forEach((p, i) => p.classList.toggle('on', i === scr.i));
 async function readRun(from) {
   const s = scr, x = READS[s.n]; s.live = true; s.i = from; keepView(readView);
-  const ok = await readAll(x.s.map(y => y.id), { from, rate: () => s.rate, at: i => { s.i = i; rdLit(); hint(`Câu ${i + 1}/${x.s.length}`); const p = app.querySelectorAll('.text p')[i], b = p?.getBoundingClientRect(); if (b && (b.top < 60 || b.bottom > innerHeight - 140)) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+  const ok = await readAll(x.s.map(y => y.id), { from, rate: () => s.rate, at: i => { s.i = i; keep('read' + s.n, { i }); rdLit(); hint(`Câu ${i + 1}/${x.s.length}`); const p = app.querySelectorAll('.text p')[i], b = p?.getBoundingClientRect(); if (b && (b.top < 60 || b.bottom > innerHeight - 140)) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
   if (scr !== s || !ok) return;
-  s.live = false; s.i = 0; mark('read' + s.n); keepView(readView); hint('Bạn đã nghe hết bài!');
+  s.live = false; s.i = 0; drop('read' + s.n); mark('read' + s.n); keepView(readView); hint('Bạn đã nghe hết bài!');
 }
 const keepView = f => { const y = scrollY; f(); scrollTo(0, y); };
 
@@ -367,6 +403,7 @@ function readCode(t) { // chỉ nhận đúng dạng dữ liệu của app
   if (!obj(d) || !obj(d.done) || !obj(d.items)) throw 0;
   return { done: pick(d.done, (v, k) => day(v) && DAYS[k]), act: pick(d.act, (v, k) => day(v) && /^[a-z]+\d+$/.test(k)),
     items: pick(d.items, (v, k) => ALL.has(k) && obj(v) && num(v.best) && num(v.last) && num(v.box) && v.box >= 0 && v.box < GAP.length && day(v.due)),
+    runs: pick(d.runs, (v, k) => goodRun(k, v)),
     sounds: pick(d.sounds, (v, k) => ALTS[k] && Array.isArray(v) && v.length === 2 && v.every(num)) };
 }
 const DO = {
@@ -376,15 +413,16 @@ const DO = {
     catch { const c = $('#code'); c.value = t; c.select(); hint('Hãy tự sao chép mã trong ô trên.'); }
   },
   restore: () => {
-    try { st = readCode($('#code').value); save(); home(); hint(`Đã khôi phục ${Object.keys(st.done).length} bài.`); }
+    try { st = { ...readCode($('#code').value), t: 0 }; save(); home(); hint(`Đã khôi phục ${Object.keys(st.done).length} bài.`); }
     catch { hint('Mã chưa đúng. Sao chép lại toàn bộ mã nhé.'); }
   },
   talk, shadow, read,
-  chunk: d => { const x = DAYS[d].chunks.flatMap(c => c.ex.map(e => ALL.get(e.id))); begin([...x.map(x => ({ x })), ...x.map(x => ({ x, recall: true }))], null); run.act = 'chunk' + d; },
+  fresh: d => { drop('L' + d); start(d); },
+  chunk: d => { if (st.runs['chunk' + d]) return resume('chunk' + d); const x = DAYS[d].chunks.flatMap(c => c.ex.map(e => ALL.get(e.id))); begin([...x.map(x => ({ x })), ...x.map(x => ({ x, recall: true }))], null, 'chunk' + d); },
   talkPlay: () => readAll(DAYS[scr.d].talk.lines.map(x => x.id), { at: lit }).then(() => lit(-1)),
   talkText: () => { stopSeq(); scr.text = !scr.text; keepView(talkView); },
   talkPick: i => { stopSeq(); scr.pick = i; keepView(talkView); },
-  roleA: () => role(1), roleB: () => role(0), swap: () => role(1 - scr.mine),
+  roleOn, roleA: () => role(1), roleB: () => role(0), swap: () => role(1 - scr.mine),
   rolePeek: () => { scr.peek = true; roleStep(); },
   roleNext: () => { rec?.stop?.(); rec = null; stopSeq(); scr.i++; scr.peek = false; roleStep(); },
   roleRec: async () => {
@@ -396,7 +434,7 @@ const DO = {
   },
   shToggle: () => { if (scr.live) { scr.live = false; stopSeq(); shadowView('Đang tạm dừng'); } else shadowRun(); },
   shRate: v => { scr.rate = v; player.playbackRate = v; app.querySelectorAll('[data-do^=shRate]').forEach(b => b.setAttribute('aria-pressed', b.dataset.do === 'shRate:' + v)); },
-  shGo: async n => { const s = scr, was = s.live, to = s.i + n; if (to < 0 || to >= DAYS[s.d].talk.lines.length) return; s.live = false; stopSeq(); s.i = to; shadowView('Bấm nút để tiếp tục'); if (was) { await new Promise(f => setTimeout(f, 500)); if (scr === s && !s.live && s.i === to) shadowRun(); } },
+  shGo: async n => { const s = scr, was = s.live, to = s.i + n; if (to < 0 || to >= DAYS[s.d].talk.lines.length) return; s.live = false; stopSeq(); s.i = to; keep('shadow' + s.d, { i: to, rate: s.rate }); shadowView('Bấm nút để tiếp tục'); if (was) { await new Promise(f => setTimeout(f, 500)); if (scr === s && !s.live && s.i === to) shadowRun(); } },
   rdHide: () => { scr.hide = !scr.hide; keepView(readView); }, rdVi: () => { scr.vi = !scr.vi; keepView(readView); },
   rdRate: () => { scr.rate = { 1: 1.15, 1.15: .8, .8: 1 }[scr.rate]; player.playbackRate = scr.rate; keepView(readView); },
   rdToggle: () => { if (scr.live) { scr.live = false; stopSeq(); keepView(readView); } else readRun(scr.i); },
@@ -420,6 +458,6 @@ document.addEventListener('click', e => {
   else if ('next' in d) { rec?.stop?.(); rec = null; stopSeq(); run.i++; step(); }
   else if (b.id === 'retry') { startJudge(); paintJudge(); }
 });
-startJudge(); home();
+startJudge(); load().then(home);
 navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

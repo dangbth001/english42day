@@ -1,4 +1,4 @@
-# English 42day
+# English42day
 Web app luyện nói tiếng Anh giọng Anh, chạy hoàn toàn trên máy, không có dịch vụ trả phí.
 
 - Bộ chấm phát âm: [lapwing-small](https://huggingface.co/GersonHMG/lapwing-small) của GersonHMG, giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (chỉ dùng phi thương mại), tệp giữ nguyên, chỉ đổi tên.
